@@ -1,0 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Barriecito&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import "tailwindcss";
+
+@theme {
+    --color-dark-green: #2D4800;
+    --color-green: #436C00;
+    --color-broken-white: #FFF4D7;
+
+    --font-jakarta: 'Plus Jakarta Sans', sans-serif;
+    --font-barriecito: 'Barriecito', cursive;
+}
+
+body {
+    font-family: var(--font-jakarta);
+    background-color: var(--color-dark-green);
+}
