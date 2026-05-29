@@ -2,13 +2,14 @@ import MainLayout from '@/Layouts/MainLayout';
 import CardSwap, { Card } from '@/Components/CardSwap';
 import DomeGallery from '@/Components/DomeGallery';
 
-export default function Home() {
+
+export default function Home({ programs = [], partners = [] }) {
     return (
         <MainLayout>
             <HeroSection />
             <AboutSection />
-            <ProgramSection />
-            <PartnerSection />
+            <ProgramSection programs={programs} />
+            <PartnerSection partners={partners} />
             <Footer />
         </MainLayout>
     );
@@ -86,25 +87,24 @@ function AboutSection() {
     );
 }
 
-function ProgramSection() {
-    const programs = [
-        { title: 'Sensory Precision', desc: 'Coffee quality curation service based on international SCA standards for coffee shop owners, roasteries, and producers.' },
-        { title: 'Green Bean Sourcing', desc: 'Connecting coffee shops and roasteries with trusted farmers across Indonesia for top quality green beans.' },
-        { title: 'Partnership Program', desc: 'Long-term partnership program benefiting both parties with fair prices and stable supply.' },
-        { title: 'Market Consultation', desc: 'Market price consultation, coffee trends, and origin recommendations tailored to your flavor profile needs.' },
+function ProgramSection({ programs = [] }) {
+    const fallback = [
+        { title: 'Sensory Precision', description: 'Coffee quality curation service based on international SCA standards.' },
+        { title: 'Green Bean Sourcing', description: 'Connecting coffee shops and roasteries with trusted farmers across Indonesia.' },
+        { title: 'Partnership Program', description: 'Long-term partnership program benefiting both parties with fair prices.' },
+        { title: 'Market Consultation', description: 'Market price consultation and origin recommendations for your needs.' },
     ];
 
+    const data = programs.length > 0 ? programs : fallback;
+
     return (
-        <section id="program" style={{ backgroundColor: '#2D4800' }} className="px-6 pt-24 pb-64">
-            <div className="max-w-5xl mx-auto">
-                <h2 className="text-4xl font-bold mb-4" style={{ color: '#FFF4D7' }}>
-                    Our Program
-                </h2>
-                <p className="text-lg mb-0 max-w-sm opacity-70" style={{ color: '#FFF4D7' }}>
+        <section id="program" style={{ backgroundColor: '#2D4800' }} className="pt-24 pb-64">
+            <div className="max-w-5xl mx-auto mb-8">
+                <h2 className="text-4xl font-bold mb-4" style={{ color: '#FFF4D7' }}>Our Program</h2>
+                <p className="text-lg opacity-70 max-w-sm" style={{ color: '#FFF4D7' }}>
                     Services we provide for your coffee business
                 </p>
             </div>
-
             <div className="max-w-5xl mx-auto relative" style={{ height: '520px' }}>
                 <CardSwap
                     width={480}
@@ -116,24 +116,27 @@ function ProgramSection() {
                     skewAmount={4}
                     easing="elastic"
                 >
-                    {programs.map((p, i) => (
+                    {data.map((p, i) => (
                         <Card
                             key={i}
                             customClass="p-8 flex flex-col gap-4"
                             style={{ backgroundColor: '#FFF4D7', borderColor: 'transparent' }}
                         >
+                            {p.image && (
+                                <img
+                                    src={`/storage/${p.image}`}
+                                    alt={p.title}
+                                    className="w-full h-24 object-cover rounded-xl"
+                                />
+                            )}
                             <div
                                 className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold"
                                 style={{ backgroundColor: '#2D4800', color: '#FFF4D7' }}
                             >
                                 {String(i + 1).padStart(2, '0')}
                             </div>
-                            <h3 className="text-xl font-bold" style={{ color: '#2D4800' }}>
-                                {p.title}
-                            </h3>
-                            <p className="text-sm leading-relaxed opacity-70" style={{ color: '#2D4800' }}>
-                                {p.desc}
-                            </p>
+                            <h3 className="text-xl font-bold" style={{ color: '#2D4800' }}>{p.title}</h3>
+                            <p className="text-sm leading-relaxed opacity-70" style={{ color: '#2D4800' }}>{p.description}</p>
                         </Card>
                     ))}
                 </CardSwap>
@@ -142,15 +145,13 @@ function ProgramSection() {
     );
 }
 
-function PartnerSection() {
-    const partnerImages = [
-        { src: '/images/partners/partner-1.jpg', alt: 'Partner 1' },
-        { src: '/images/partners/partner-2.jpg', alt: 'Partner 2' },
-        { src: '/images/partners/partner-3.jpg', alt: 'Partner 3' },
-        { src: '/images/partners/partner-4.jpg', alt: 'Partner 4' },
-        { src: '/images/partners/partner-5.jpg', alt: 'Partner 5' },
-        { src: '/images/partners/partner-6.jpg', alt: 'Partner 6' },
-    ];
+function PartnerSection({ partners = [] }) {
+    const partnerImages = partners.length > 0
+        ? partners.map(p => ({ src: `/storage/${p.logo}`, alt: p.name }))
+        : [];
+
+        console.log('partners:', partners);
+        console.log('partnerImages:', partnerImages);
 
     return (
         <section id="partner" style={{ backgroundColor: '#2D4800' }} className="py-24">
@@ -161,7 +162,7 @@ function PartnerSection() {
             </div>
             <div style={{ width: '100%', height: '600px', position: 'relative' }}>
                 <DomeGallery
-                    images={partnerImages}
+                    images={partnerImages.length > 0 ? partnerImages : undefined}
                     overlayBlurColor="#2D4800"
                     grayscale={false}
                     fit={0.5}

@@ -1,9 +1,5 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { useForm, Link, Head } from '@inertiajs/react';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -13,108 +9,104 @@ export default function Register() {
         password_confirmation: '',
     });
 
+    useEffect(() => {
+        return () => reset('password', 'password_confirmation');
+    }, []);
+
     const submit = (e) => {
         e.preventDefault();
-
-        post(route('register'), {
-            onFinish: () => reset('password', 'password_confirmation'),
-        });
+        post(route('register'));
     };
 
     return (
-        <GuestLayout>
+        <div className="min-h-screen flex items-center justify-center px-6" style={{ backgroundColor: '#2D4800' }}>
             <Head title="Register" />
-
-            <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="name" value="Name" />
-
-                    <TextInput
-                        id="name"
-                        name="name"
-                        value={data.name}
-                        className="mt-1 block w-full"
-                        autoComplete="name"
-                        isFocused={true}
-                        onChange={(e) => setData('name', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.name} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
-                        id="email"
-                        type="email"
-                        name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
-                        autoComplete="username"
-                        onChange={(e) => setData('email', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.email} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
-                        id="password_confirmation"
-                        type="password"
-                        name="password_confirmation"
-                        value={data.password_confirmation}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        required
-                    />
-
-                    <InputError
-                        message={errors.password_confirmation}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    <Link
-                        href={route('login')}
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        Already registered?
+            <div className="w-full max-w-md">
+                <div className="text-center mb-10">
+                    <Link href="/" className="text-4xl" style={{ fontFamily: 'Barriecito, cursive', color: '#FFF4D7' }}>
+                        COMODITTI
                     </Link>
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Register
-                    </PrimaryButton>
+                    <p className="mt-2 text-sm opacity-60" style={{ color: '#FFF4D7' }}>
+                        Create your account
+                    </p>
                 </div>
-            </form>
-        </GuestLayout>
+
+                <div className="rounded-3xl p-8" style={{ backgroundColor: '#436C00' }}>
+                    <form onSubmit={submit} className="flex flex-col gap-5">
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold" style={{ color: '#FFF4D7' }}>Full Name</label>
+                            <input
+                                type="text"
+                                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                                style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                                value={data.name}
+                                onChange={e => setData('name', e.target.value)}
+                                placeholder="Your name"
+                                autoComplete="name"
+                            />
+                            {errors.name && <p className="text-red-300 text-xs">{errors.name}</p>}
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold" style={{ color: '#FFF4D7' }}>Email</label>
+                            <input
+                                type="email"
+                                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                                style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                                value={data.email}
+                                onChange={e => setData('email', e.target.value)}
+                                placeholder="you@example.com"
+                                autoComplete="username"
+                            />
+                            {errors.email && <p className="text-red-300 text-xs">{errors.email}</p>}
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold" style={{ color: '#FFF4D7' }}>Password</label>
+                            <input
+                                type="password"
+                                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                                style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                                value={data.password}
+                                onChange={e => setData('password', e.target.value)}
+                                placeholder="Min. 8 characters"
+                                autoComplete="new-password"
+                            />
+                            {errors.password && <p className="text-red-300 text-xs">{errors.password}</p>}
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold" style={{ color: '#FFF4D7' }}>Confirm Password</label>
+                            <input
+                                type="password"
+                                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                                style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                                value={data.password_confirmation}
+                                onChange={e => setData('password_confirmation', e.target.value)}
+                                placeholder="Repeat password"
+                                autoComplete="new-password"
+                            />
+                            {errors.password_confirmation && <p className="text-red-300 text-xs">{errors.password_confirmation}</p>}
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="w-full py-3 rounded-full font-bold text-sm disabled:opacity-50 mt-2"
+                            style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                        >
+                            {processing ? 'Creating account...' : 'Create Account'}
+                        </button>
+                    </form>
+
+                    <p className="text-center mt-6 text-sm opacity-70" style={{ color: '#FFF4D7' }}>
+                        Already have an account?{' '}
+                        <Link href={route('login')} className="font-semibold opacity-100 hover:underline" style={{ color: '#FFF4D7' }}>
+                            Sign In
+                        </Link>
+                    </p>
+                </div>
+            </div>
+        </div>
     );
 }

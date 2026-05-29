@@ -1,10 +1,5 @@
-import Checkbox from '@/Components/Checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { useForm, Link, Head } from '@inertiajs/react';
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -13,88 +8,101 @@ export default function Login({ status, canResetPassword }) {
         remember: false,
     });
 
+    useEffect(() => {
+        return () => reset('password');
+    }, []);
+
     const submit = (e) => {
         e.preventDefault();
-
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
+        post(route('login'));
     };
 
     return (
-        <GuestLayout>
-            <Head title="Log in" />
-
-            {status && (
-                <div className="mb-4 text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
-
-            <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
-                        id="email"
-                        type="email"
-                        name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
-                        autoComplete="username"
-                        isFocused={true}
-                        onChange={(e) => setData('email', e.target.value)}
-                    />
-
-                    <InputError message={errors.email} className="mt-2" />
+        <div className="min-h-screen flex items-center justify-center px-6" style={{ backgroundColor: '#2D4800' }}>
+            <Head title="Login" />
+            <div className="w-full max-w-md">
+                <div className="text-center mb-10">
+                    <Link href="/" className="text-4xl" style={{ fontFamily: 'Barriecito, cursive', color: '#FFF4D7' }}>
+                        COMODITTI
+                    </Link>
+                    <p className="mt-2 text-sm opacity-60" style={{ color: '#FFF4D7' }}>
+                        Sign in to your account
+                    </p>
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="current-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4 block">
-                    <label className="flex items-center">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) =>
-                                setData('remember', e.target.checked)
-                            }
-                        />
-                        <span className="ms-2 text-sm text-gray-600">
-                            Remember me
-                        </span>
-                    </label>
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    {canResetPassword && (
-                        <Link
-                            href={route('password.request')}
-                            className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                        >
-                            Forgot your password?
-                        </Link>
+                <div className="rounded-3xl p-8" style={{ backgroundColor: '#436C00' }}>
+                    {status && (
+                        <div className="mb-4 text-sm text-green-300">{status}</div>
                     )}
 
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
+                    <form onSubmit={submit} className="flex flex-col gap-5">
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold" style={{ color: '#FFF4D7' }}>Email</label>
+                            <input
+                                type="email"
+                                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                                style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                                value={data.email}
+                                onChange={e => setData('email', e.target.value)}
+                                placeholder="you@example.com"
+                                autoComplete="username"
+                            />
+                            {errors.email && <p className="text-red-300 text-xs">{errors.email}</p>}
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold" style={{ color: '#FFF4D7' }}>Password</label>
+                            <input
+                                type="password"
+                                className="w-full px-4 py-3 rounded-xl text-sm outline-none"
+                                style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                                value={data.password}
+                                onChange={e => setData('password', e.target.value)}
+                                placeholder="••••••••"
+                                autoComplete="current-password"
+                            />
+                            {errors.password && <p className="text-red-300 text-xs">{errors.password}</p>}
+                        </div>
+
+                        <div className="flex items-center justify-between">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={data.remember}
+                                    onChange={e => setData('remember', e.target.checked)}
+                                    className="w-4 h-4"
+                                />
+                                <span className="text-sm" style={{ color: '#FFF4D7' }}>Remember me</span>
+                            </label>
+                            {canResetPassword && (
+                                <Link
+                                    href={route('password.request')}
+                                    className="text-sm opacity-70 hover:opacity-100"
+                                    style={{ color: '#FFF4D7' }}
+                                >
+                                    Forgot password?
+                                </Link>
+                            )}
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="w-full py-3 rounded-full font-bold text-sm disabled:opacity-50 mt-2"
+                            style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                        >
+                            {processing ? 'Signing in...' : 'Sign In'}
+                        </button>
+                    </form>
+
+                    <p className="text-center mt-6 text-sm opacity-70" style={{ color: '#FFF4D7' }}>
+                        Don't have an account?{' '}
+                        <Link href={route('register')} className="font-semibold opacity-100 hover:underline" style={{ color: '#FFF4D7' }}>
+                            Register
+                        </Link>
+                    </p>
                 </div>
-            </form>
-        </GuestLayout>
+            </div>
+        </div>
     );
 }

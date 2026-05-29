@@ -4,62 +4,54 @@ namespace App\Http\Controllers;
 
 use App\Models\Program;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class ProgramController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        return Inertia::render('Admin/Programs/Index', [
+            'programs' => Program::orderBy('order')->get()
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'title'       => 'required|string|max:255',
+            'description' => 'required|string',
+            'image'       => 'nullable|image|max:2048',
+            'order'       => 'integer',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('programs', 'public');
+        }
+
+        Program::create($validated);
+        return redirect()->route('admin.programs.index')->with('success', 'Program added.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Program $program)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Program $program)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Program $program)
     {
-        //
+        $validated = $request->validate([
+            'title'       => 'required|string|max:255',
+            'description' => 'required|string',
+            'image'       => 'nullable|image|max:2048',
+            'order'       => 'integer',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('programs', 'public');
+        }
+
+        $program->update($validated);
+        return redirect()->route('admin.programs.index')->with('success', 'Program updated.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Program $program)
     {
-        //
+        $program->delete();
+        return redirect()->route('admin.programs.index')->with('success', 'Program deleted.');
     }
 }

@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState, useRef, useLayoutEffect, useCallback } from 'react';
 import { gsap } from 'gsap';
 import { GoArrowUpRight } from 'react-icons/go';
-import { Link } from '@inertiajs/react';
+import { Link, usePage, router } from '@inertiajs/react';
 
 const menuItems = [
     {
@@ -9,7 +9,7 @@ const menuItems = [
         bgColor: '#436C00',
         textColor: '#FFF4D7',
         links: [
-            { label: 'What Is Comoditti?', href: '/about', ariaLabel: 'What Is Comoditti?' },
+            { label: 'What Is Comoditti?', href: '/#about', ariaLabel: 'What Is Comoditti?' },
             { label: 'Our Program', href: '/#program', ariaLabel: 'Our Program' },
             { label: 'Our Partner', href: '/#partner', ariaLabel: 'Our Partner' },
         ],
@@ -19,7 +19,7 @@ const menuItems = [
         bgColor: '#436C00',
         textColor: '#FFF4D7',
         links: [
-            { label: 'Green Beans', href: '/products', ariaLabel: 'Green Beans' },
+            { label: 'Green Beans', href: '/products#beans', ariaLabel: 'Green Beans' },
             { label: 'Plantations', href: '/products#plantations', ariaLabel: 'Plantations' },
             { label: 'Become Our Partner', href: '/products#become-partner', ariaLabel: 'Become Our Partner' },
         ],
@@ -163,13 +163,47 @@ export default function Navbar() {
                     </Link>
 
                     {/* CTA */}
-                    <Link
-                        href="/calculator"
-                        className="hidden md:inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold transition-colors duration-200"
-                        style={{ backgroundColor: '#436C00', color: '#FFF4D7' }}
-                    >
-                        CALCULATOR
-                    </Link>
+                    {(() => {
+                        const { auth } = usePage().props;
+                        if (auth?.user) {
+                            return (
+                                <div className="hidden md:flex items-center gap-3">
+                                    {auth.user.role === 'admin' && (
+                                        <Link
+                                            href="/admin/dashboard"
+                                            className="hidden md:inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold"
+                                            style={{ backgroundColor: '#2D4800', color: '#FFF4D7' }}
+                                        >
+                                            Dashboard
+                                        </Link>
+                                    )}
+                                    <Link
+                                        href="/profile"
+                                        className="hidden md:inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold"
+                                        style={{ backgroundColor: '#436C00', color: '#FFF4D7' }}
+                                    >
+                                        {auth.user.name.split(' ')[0]}
+                                    </Link>
+                                    <Link
+                                        href="/calculator"
+                                        className="hidden md:inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold"
+                                        style={{ backgroundColor: '#FFF4D7', color: '#2D4800' }}
+                                    >
+                                        CALCULATOR
+                                    </Link>
+                                </div>
+                            );
+                        }
+                        return (
+                            <Link
+                                href={isExpanded ? '/login' : '/calculator'}
+                                className="hidden md:inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold"
+                                style={{ backgroundColor: '#436C00', color: '#FFF4D7' }}
+                            >
+                                {isExpanded ? 'LOGIN' : 'CALCULATOR'}
+                            </Link>
+                        );
+                    })()}
                 </div>
 
                 {/* Dropdown */}

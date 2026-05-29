@@ -4,9 +4,9 @@ export default function Products({ beans }) {
     return (
         <MainLayout>
             <CatalogSection beans={beans} />
-            <PlantationsSection />
-            <BecomePartnerSection />
-            <Footer />
+            <PlantationsSection/>
+            <BecomePartnerSection/>
+            <Footer/>
         </MainLayout>
     );
 }
@@ -18,7 +18,7 @@ function CatalogSection({ beans }) {
                 Green Beans Catalog
             </h2>
             <p className="text-center mb-16 text-sm opacity-60" style={{ color: '#2D4800' }}>
-                Premium Indonesian green beans, sourced directly from trusted farmers
+                Premium International green beans, sourced directly from trusted farmers
             </p>
             {beans.length === 0 ? (
                 <div className="text-center py-20 opacity-40" style={{ color: '#2D4800' }}>
